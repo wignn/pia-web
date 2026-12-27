@@ -152,7 +152,7 @@ export function AuthPanel({
           </div>
         </div>
 
-        <div className="auth-card">
+        <div className="studio-frame auth-card">
           <div
             className="mode-switch"
             role="group"

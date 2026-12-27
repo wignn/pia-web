@@ -1,5 +1,6 @@
 .next/
 node_modules/
+.antislop-pixel/
 .env
 .env*.local
 *.tsbuildinfo

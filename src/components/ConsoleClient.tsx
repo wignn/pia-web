@@ -986,7 +986,7 @@ export function ConsoleClient() {
               return (
                 <article
                   key={plan.id}
-                  className={`plan-card ${isCurrent ? "plan-card-featured" : ""}`.trim()}
+                  className={`plan-card ${isCurrent ? "plan-card-active" : ""}`.trim()}
                 >
                   <div>
                     <div className="plan-card-top">

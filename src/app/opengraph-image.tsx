@@ -15,8 +15,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          background: "#FAF8F4",
-          color: "#181614",
+          background: "#101010",
+          color: "#DFDFDF",
+          borderTop: "4px solid #614FB3",
         }}
       >
         <div
@@ -24,23 +25,22 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontSize: 22,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            color: "#845222",
+            fontSize: 21,
+            letterSpacing: "0.02em",
+            color: "#B59CF4",
           }}
         >
           <span>
             {PRODUCT_NAME} by {ORG_NAME}
           </span>
-          <span>{SITE_DOMAIN}</span>
+          <span style={{ color: "#9C9C9C" }}>{SITE_DOMAIN}</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 66, lineHeight: 1.07, fontWeight: 500 }}>
-            Market data infrastructure built for disciplined teams
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ fontSize: 64, lineHeight: 1.06, fontWeight: 600 }}>
+            Market data infrastructure, engineered as a precision instrument.
           </div>
-          <div style={{ fontSize: 28, color: "#433E38", maxWidth: 920 }}>
+          <div style={{ fontSize: 26, color: "#9C9C9C", maxWidth: 920 }}>
             Scoped API keys, daily quota telemetry, multi-asset REST snapshots,
             and ticket-authenticated WebSocket streams.
           </div>
@@ -51,8 +51,8 @@ export default function OpenGraphImage() {
             display: "flex",
             gap: 28,
             fontSize: 20,
-            color: "#5B544C",
-            borderTop: "1px solid #E3DDD2",
+            color: "#9C9C9C",
+            borderTop: "1px solid #292929",
             paddingTop: 24,
           }}
         >

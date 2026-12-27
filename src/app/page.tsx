@@ -1,5 +1,6 @@
 import { IconArrowUpRight } from "@tabler/icons-react";
 import Link from "next/link";
+import { HeroStudioStage } from "@/components/HeroStudioStage";
 import { PricingSection } from "@/components/PricingSection";
 import { SdkQuickstart } from "@/components/SdkQuickstart";
 import {
@@ -8,22 +9,24 @@ import {
   ORCA_WEB_URL,
   ORPIA_URL,
   PLATFORM_CAPABILITIES,
-  PLATFORM_SPECS,
 } from "@/lib/site";
 
 export default function HomePage() {
   return (
     <>
       <section className="hero-band">
-        <div className="container hero-grid">
-          <div className="hero-copy">
+        <div className="container">
+          <div className="hero-centered">
             <h1 className="hero-title">
-              Market data infrastructure built for disciplined teams
+              Market data infrastructure,{" "}
+              <span className="heading-muted">
+                engineered as a precision instrument.
+              </span>
             </h1>
             <p className="hero-lead">
               Provision scoped API keys, monitor daily usage quotas, and stream
-              multi-asset market data, OHLCV history, macro series, and curated
-              news through ticket-authenticated WebSockets.
+              multi-asset quotes, OHLCV history, macro series, and curated news
+              through ticket-authenticated WebSockets.
             </p>
             <div className="hero-actions">
               <Link href="/console" className="btn-primary">
@@ -36,66 +39,50 @@ export default function HomePage() {
                 className="btn-secondary"
               >
                 Read API Documentation
-                <IconArrowUpRight size={16} stroke={1.7} aria-hidden="true" />
+                <IconArrowUpRight size={15} stroke={1.7} aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          <aside className="contract-card" aria-label="API surface summary">
-            <div className="contract-header">
-              <h2 className="contract-title">API surface · v1</h2>
-              <span className="status-pill status-neutral">OpenAPI 3.1</span>
-            </div>
-            <dl className="contract-list">
-              {PLATFORM_SPECS.map((spec) => (
-                <div key={spec.label} className="contract-row">
-                  <dt>{spec.label}</dt>
-                  <dd className={spec.mono ? "mono" : undefined}>{spec.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </aside>
+          <HeroStudioStage />
         </div>
       </section>
 
-      <section id="platform" className="band-platform">
+      <section id="sdks" className="band-sdks">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header-left">
             <h2 className="section-title">
-              One consistent surface from prototype to production
+              One typed contract across every runtime.{" "}
+              <span className="heading-muted">
+                Switch language or endpoint preset, then drop the verified
+                snippet directly into your service.
+              </span>
             </h2>
-            <p className="section-desc">
-              Every endpoint follows the same authentication, scoping, and
-              rate-limit contract across REST calls, WebSocket streams, and
-              official client libraries.
-            </p>
           </div>
 
-          <div className="platform-grid">
-            <div className="capability-list">
-              {PLATFORM_CAPABILITIES.map((item) => (
-                <div key={item.title} className="capability-item">
-                  <h3 className="capability-title">{item.title}</h3>
-                  <p className="capability-body">{item.body}</p>
-                </div>
-              ))}
-            </div>
+          <SdkQuickstart />
 
-            <SdkQuickstart />
+          <div className="capability-strip">
+            {PLATFORM_CAPABILITIES.map((item) => (
+              <div key={item.title} className="capability-card">
+                <h3 className="capability-title">{item.title}</h3>
+                <p className="capability-body">{item.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       <section id="pricing" className="band-pricing">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header-left">
             <h2 className="section-title">
-              Predictable capacity aligned with real workload limits
+              Capacity aligned with real workload limits.{" "}
+              <span className="heading-muted">
+                Start free with scoped keys and request higher allocations when
+                traffic scales.
+              </span>
             </h2>
-            <p className="section-desc">
-              Start on the Free tier with scoped credentials and request higher
-              daily request or WebSocket concurrency allocations as traffic grows.
-            </p>
           </div>
 
           <PricingSection />
@@ -104,13 +91,13 @@ export default function HomePage() {
 
       <section className="band-ecosystem">
         <div className="container">
-          <div className="ecosystem-banner">
+          <div className="studio-frame ecosystem-banner">
             <div className="stack-sm">
               <h2
                 className="section-title"
-                style={{ fontSize: "clamp(1.6rem, 2.4vw, 2.1rem)" }}
+                style={{ fontSize: "clamp(1.45rem, 2.3vw, 1.95rem)" }}
               >
-                Built alongside the ORCA trading suite
+                Built alongside the ORCA trading suite.
               </h2>
               <p className="section-desc" style={{ maxWidth: 560 }}>
                 Use PIA Engine directly from your own services or explore the

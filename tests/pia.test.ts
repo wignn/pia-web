@@ -155,7 +155,9 @@ describe("runtime control-plane proxy", () => {
       ["usage", "history"],
       "?days=30",
     );
-    expect(url.toString()).toBe("https://contorl.wign.dev/api/v1/usage/history?days=30");
+    expect(url.toString()).toBe(
+      "https://contorl.wign.dev/api/v1/usage/history?days=30",
+    );
 
     expect(() => buildUpstreamUrl("https://contorl.wign.dev", [], "")).toThrow();
     expect(() =>
@@ -194,25 +196,34 @@ describe("runtime control-plane proxy", () => {
 describe("design system and copy quality", () => {
   const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
 
-  test("meets WCAG AA contrast ratios in light and dark themes", () => {
-    for (const selector of [":root", '[data-theme="dark"]']) {
+  test("meets WCAG AA contrast ratios in dark default and light toggle themes", () => {
+    for (const selector of [":root", '[data-theme="light"]']) {
       const vars = parseCssVars(css, selector);
       expect(contrastRatio(vars["--ink"], vars["--bg"])).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(vars["--ink"], vars["--surface"])).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--ink-secondary"], vars["--bg"]),
+        contrastRatio(vars["--ink-secondary"], vars["--surface-elevated"]),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(vars["--ink-muted"], vars["--surface-elevated"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
         contrastRatio(vars["--ink-muted"], vars["--bg"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--accent-ink"], vars["--accent-fill"]),
+        contrastRatio(vars["--cta-ink"], vars["--cta-bg"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--accent-warm"], vars["--surface"]),
+        contrastRatio(vars["--accent-ink"], vars["--surface"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--border-control"], vars["--surface"]),
+        contrastRatio(vars["--accent-ink"], vars["--surface-elevated"]),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio("#FCFEFF", vars["--accent"]),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(vars["--border-control"], vars["--surface-elevated"]),
       ).toBeGreaterThanOrEqual(3.0);
       expect(
         contrastRatio(vars["--chart-bar"], vars["--surface"]),
@@ -237,11 +248,12 @@ describe("design system and copy quality", () => {
     expect(matches.length).toBeLessThanOrEqual(1);
   });
 
-  test("contains zero em dashes or spaced double hyphens across src, README, and anti-slop", () => {
+  test("contains zero em dashes or spaced double hyphens across src, README, design, and anti-slop", () => {
     const targets = [
       ...collectFiles(join(ROOT, "src")),
       ...collectFiles(join(ROOT, "anti-slop")),
       join(ROOT, "README.md"),
+      join(ROOT, "design.md"),
     ];
     const offending: string[] = [];
     for (const file of targets) {
