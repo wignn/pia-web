@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { IconArrowUpRight, IconMenu2, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DOCS_URL, ORG_NAME, PRODUCT_NAME } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -19,10 +19,21 @@ const NAV_ITEMS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = scrolled || pathname !== "/";
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-solid={solid ? "true" : "false"}>
       <div className="container site-header-inner">
+        <div className="header-left">
         <Link
           href="/"
           className="brand-link"
@@ -46,7 +57,6 @@ export function SiteHeader() {
           <span className="brand-org">by {ORG_NAME}</span>
         </Link>
 
-        <div className="header-right">
           <nav className="desktop-nav" aria-label="Primary">
             {NAV_ITEMS.map((item) =>
               item.external ? (
@@ -67,7 +77,9 @@ export function SiteHeader() {
               ),
             )}
           </nav>
+        </div>
 
+        <div className="header-right">
           <div className="header-actions">
             <ThemeToggle />
             <Link

@@ -9,9 +9,9 @@ import { PiaRuntimeMarks } from "@/components/art/PiaRuntimeMarks";
 import { FaqSection } from "@/components/FaqSection";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { HeroStudioStage } from "@/components/HeroStudioStage";
+import { PlatformItems } from "@/components/PlatformItems";
 import { PricingSection } from "@/components/PricingSection";
 import { SdkQuickstart } from "@/components/SdkQuickstart";
-import { Glow } from "@/components/ui/Glow";
 import { LayoutLines } from "@/components/ui/LayoutLines";
 import {
   DOCS_URL,
@@ -62,7 +62,7 @@ export default function HomePage() {
       <section className="band-runtimes" aria-label="Supported runtimes and protocols">
         <div className="container">
           <p className="runtime-heading">
-            Official client runtimes and open standards powering PIA Engine
+            Built on official client runtimes and open standards
           </p>
           <PiaRuntimeMarks />
         </div>
@@ -81,46 +81,52 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="feature-plates-grid">
-            <article className="glass-card feature-plate-card">
-              <span className="luminous-rule" aria-hidden="true" />
-              <ScopedVaultSvg />
-              <div>
-                <h3 className="feature-plate-title">
+          <div className="feature-bento">
+            <article className="bento-card bento-span-5">
+              <div className="bento-copy">
+                <h3 className="bento-title">
                   {PLATFORM_CAPABILITIES[2].title}
                 </h3>
-                <p className="feature-plate-desc">
-                  {PLATFORM_CAPABILITIES[2].body}
-                </p>
+                <p className="bento-desc">{PLATFORM_CAPABILITIES[2].body}</p>
+              </div>
+              <div className="bento-art">
+                <ScopedVaultSvg />
               </div>
             </article>
 
-            <article className="glass-card feature-plate-card">
-              <span className="luminous-rule" aria-hidden="true" />
-              <TicketHandshakeSvg />
-              <div>
-                <h3 className="feature-plate-title">
+            <article className="bento-card bento-span-7">
+              <div className="bento-copy">
+                <h3 className="bento-title">
                   {PLATFORM_CAPABILITIES[1].title}
                 </h3>
-                <p className="feature-plate-desc">
-                  {PLATFORM_CAPABILITIES[1].body}
-                </p>
+                <p className="bento-desc">{PLATFORM_CAPABILITIES[1].body}</p>
+              </div>
+              <div className="bento-art">
+                <TicketHandshakeSvg />
               </div>
             </article>
 
-            <article className="glass-card feature-plate-card">
-              <span className="luminous-rule" aria-hidden="true" />
-              <QuotaTelemetrySvg />
-              <div>
-                <h3 className="feature-plate-title">
+            <article className="bento-card bento-span-12 bento-split">
+              <div className="bento-copy">
+                <h3 className="bento-title">
                   {PLATFORM_CAPABILITIES[0].title}
                 </h3>
-                <p className="feature-plate-desc">
-                  {PLATFORM_CAPABILITIES[0].body}
-                </p>
+                <p className="bento-desc">{PLATFORM_CAPABILITIES[0].body}</p>
+              </div>
+              <div className="bento-art">
+                <QuotaTelemetrySvg />
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section className="band-items" aria-labelledby="items-title">
+        <div className="container">
+          <h2 id="items-title" className="section-title items-heading">
+            Everything an integration needs. Nothing it does not.
+          </h2>
+          <PlatformItems />
         </div>
       </section>
 
@@ -142,19 +148,30 @@ export default function HomePage() {
 
       <section className="band-stats" aria-label="Platform surface specifications">
         <div className="container">
-          <div className="stats-grid">
-            {PIA_STATS.map((stat) => (
-              <div key={stat.description} className="stat-item">
-                <span className="stat-label">{stat.label}</span>
-                <div className="stat-value-row">
-                  <span className="stat-value tabular">{stat.value}</span>
-                  {stat.suffix && (
-                    <span className="stat-suffix">{stat.suffix}</span>
-                  )}
+          <div className="stats-split">
+            <div className="stats-intro">
+              <h2 className="section-title">
+                Engineered for predictable production access
+              </h2>
+              <p className="section-desc">
+                Every route, stream ticket window, and client SDK is documented in
+                OpenAPI 3.1 and enforced consistently at the edge.
+              </p>
+            </div>
+            <div className="stats-grid">
+              {PIA_STATS.map((stat) => (
+                <div key={stat.description} className="stat-item">
+                  <span className="stat-label">{stat.label}</span>
+                  <div className="stat-value-row">
+                    <span className="stat-value tabular">{stat.value}</span>
+                    {stat.suffix && (
+                      <span className="stat-suffix">{stat.suffix}</span>
+                    )}
+                  </div>
+                  <p className="stat-desc">{stat.description}</p>
                 </div>
-                <p className="stat-desc">{stat.description}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -192,7 +209,11 @@ export default function HomePage() {
       <section className="band-cta">
         <div className="container">
           <div className="cta-inner">
-            <h2 className="section-title">Start building with PIA Engine</h2>
+            <h2 className="cta-title">
+              Start building with PIA Engine.
+              <br />
+              Ship on data you can verify.
+            </h2>
             <p className="section-desc">
               Create a free workspace to generate your first scoped key, inspect
               usage history, and connect official SDKs.
@@ -222,7 +243,9 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <Glow variant="bottom" />
+        <div className="horizon-planet-wrap" aria-hidden="true">
+          <div className="horizon-planet" />
+        </div>
       </section>
     </>
   );

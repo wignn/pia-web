@@ -358,6 +358,49 @@ export const PLATFORM_CAPABILITIES = [
   },
 ];
 
+export const PLATFORM_ITEMS = [
+  {
+    icon: "key",
+    title: "Scoped API keys",
+    body: "Five customer scopes and up to 10 revocable keys per account.",
+  },
+  {
+    icon: "ticket",
+    title: "Single-use stream tickets",
+    body: "30-second tickets keep long-lived keys out of browser URLs.",
+  },
+  {
+    icon: "gauge",
+    title: "Rate-limit headers",
+    body: "Limit and remaining counts returned with every REST response.",
+  },
+  {
+    icon: "candle",
+    title: "Historical OHLCV",
+    body: "Normalized candle series for charts, research, and backtests.",
+  },
+  {
+    icon: "calendar",
+    title: "Macro and calendar",
+    body: "Macro indicators and economic calendar events in one schema.",
+  },
+  {
+    icon: "news",
+    title: "Curated market news",
+    body: "News articles served beside quotes under the same API key.",
+  },
+  {
+    icon: "code",
+    title: "Official SDKs",
+    body: "TypeScript, Python, and Rust clients share one typed contract.",
+  },
+  {
+    icon: "spec",
+    title: "OpenAPI 3.1 spec",
+    body: "77 routes across 11 domains in a machine-readable document.",
+  },
+] as const;
+
 export const PIA_STATS = [
   {
     label: "verified",

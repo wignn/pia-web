@@ -35,7 +35,6 @@ export function ThemeToggle() {
       ) : (
         <IconMoon size={15} stroke={1.7} aria-hidden="true" />
       )}
-      <span className="theme-label">{theme === "dark" ? "Light" : "Dark"}</span>
     </button>
   );
 }
