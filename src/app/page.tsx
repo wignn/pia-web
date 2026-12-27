@@ -8,24 +8,27 @@ import {
 import { PiaRuntimeMarks } from "@/components/art/PiaRuntimeMarks";
 import { FaqSection } from "@/components/FaqSection";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
-import { HeroStudioStage } from "@/components/HeroStudioStage";
+import { PageMotion } from "@/components/PageMotion";
 import { PlatformItems } from "@/components/PlatformItems";
 import { PricingSection } from "@/components/PricingSection";
 import { SdkQuickstart } from "@/components/SdkQuickstart";
 import { LayoutLines } from "@/components/ui/LayoutLines";
 import {
+  API_BASE_URL,
   DOCS_URL,
   ORCA_RELEASES_URL,
   ORCA_WEB_URL,
   ORPIA_URL,
   PIA_STATS,
   PLATFORM_CAPABILITIES,
+  WS_BASE_URL,
 } from "@/lib/site";
 
 export default function HomePage() {
   return (
     <>
       <LayoutLines />
+      <PageMotion />
 
       <section className="hero-band">
         <HeroBackdrop />
@@ -55,7 +58,34 @@ export default function HomePage() {
             </div>
           </div>
 
-          <HeroStudioStage />
+          <dl className="hero-spec-strip" aria-label="Service endpoints and surface">
+            <div className="hero-spec-item">
+              <dt>REST endpoint</dt>
+              <dd className="mono">{API_BASE_URL.replace(/^https?:\/\//, "")}</dd>
+            </div>
+            <div className="hero-spec-item">
+              <dt>WebSocket gateway</dt>
+              <dd className="mono">{WS_BASE_URL.replace(/^https?:\/\//, "")}</dd>
+            </div>
+            <div className="hero-spec-item">
+              <dt>API surface</dt>
+              <dd>77 routes across 11 domains</dd>
+            </div>
+            <div className="hero-spec-item">
+              <dt>Schema contract</dt>
+              <dd>
+                <a
+                  href={`${DOCS_URL}/openapi.json`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-link"
+                >
+                  OpenAPI 3.1 JSON
+                  <IconArrowUpRight size={13} stroke={1.7} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
