@@ -15,9 +15,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          background: "#101010",
-          color: "#DFDFDF",
-          borderTop: "4px solid #614FB3",
+          background: "#09090B",
+          color: "#FAFAFA",
+          borderTop: "4px solid #F0B46E",
         }}
       >
         <div
@@ -27,20 +27,20 @@ export default function OpenGraphImage() {
             alignItems: "center",
             fontSize: 21,
             letterSpacing: "0.02em",
-            color: "#B59CF4",
+            color: "#F0B46E",
           }}
         >
           <span>
             {PRODUCT_NAME} by {ORG_NAME}
           </span>
-          <span style={{ color: "#9C9C9C" }}>{SITE_DOMAIN}</span>
+          <span style={{ color: "#A1A1AA" }}>{SITE_DOMAIN}</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 64, lineHeight: 1.06, fontWeight: 600 }}>
-            Market data infrastructure, engineered as a precision instrument.
+          <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 600 }}>
+            Market data infrastructure built for production.
           </div>
-          <div style={{ fontSize: 26, color: "#9C9C9C", maxWidth: 920 }}>
+          <div style={{ fontSize: 26, color: "#C4C4CC", maxWidth: 920 }}>
             Scoped API keys, daily quota telemetry, multi-asset REST snapshots,
             and ticket-authenticated WebSocket streams.
           </div>
@@ -51,14 +51,14 @@ export default function OpenGraphImage() {
             display: "flex",
             gap: 28,
             fontSize: 20,
-            color: "#9C9C9C",
-            borderTop: "1px solid #292929",
+            color: "#A1A1AA",
+            borderTop: "1px solid #24242A",
             paddingTop: 24,
           }}
         >
-          <span>/console</span>
-          <span>api.orpia.my.id</span>
-          <span>docs.orpia.my.id</span>
+          <span>77 REST routes</span>
+          <span>11 domains</span>
+          <span>30s WS tickets</span>
         </div>
       </div>
     ),

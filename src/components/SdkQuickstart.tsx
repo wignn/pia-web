@@ -22,7 +22,7 @@ export function SdkQuickstart() {
     activeLang.presets[0];
 
   return (
-    <div className="studio-frame sdk-deck">
+    <div className="glass-card sdk-deck">
       <Tabs.Root
         value={langId}
         onValueChange={(value) => setLangId(value as SdkLanguageId)}

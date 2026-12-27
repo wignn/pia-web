@@ -3,7 +3,8 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="container centered-page">
-      <div className="studio-frame centered-card">
+      <div className="glass-card centered-card">
+        <span className="luminous-rule" aria-hidden="true" />
         <p className="eyebrow">404</p>
         <h1 className="panel-title" style={{ fontSize: 32 }}>
           Page not found

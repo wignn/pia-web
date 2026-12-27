@@ -152,7 +152,8 @@ export function AuthPanel({
           </div>
         </div>
 
-        <div className="studio-frame auth-card">
+        <div className="glass-card auth-card">
+          <span className="luminous-rule" aria-hidden="true" />
           <div
             className="mode-switch"
             role="group"

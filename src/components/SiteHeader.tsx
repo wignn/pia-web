@@ -9,9 +9,10 @@ import { DOCS_URL, ORG_NAME, PRODUCT_NAME } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
-  { label: "Studio", href: "/#studio", external: false },
+  { label: "Architecture", href: "/#architecture", external: false },
   { label: "SDKs", href: "/#sdks", external: false },
   { label: "Pricing", href: "/#pricing", external: false },
+  { label: "FAQ", href: "/#faq", external: false },
   { label: "Docs", href: DOCS_URL, external: true },
 ];
 

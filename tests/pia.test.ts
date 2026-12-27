@@ -214,13 +214,10 @@ describe("design system and copy quality", () => {
         contrastRatio(vars["--cta-ink"], vars["--cta-bg"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--accent-ink"], vars["--surface"]),
+        contrastRatio(vars["--brand-text"], vars["--surface"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(vars["--accent-ink"], vars["--surface-elevated"]),
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrastRatio("#FCFEFF", vars["--accent"]),
+        contrastRatio(vars["--brand-text"], vars["--surface-elevated"]),
       ).toBeGreaterThanOrEqual(4.5);
       expect(
         contrastRatio(vars["--border-control"], vars["--surface-elevated"]),

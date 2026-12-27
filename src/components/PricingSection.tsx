@@ -59,6 +59,7 @@ export function PricingSection() {
 
           return (
             <article key={plan.id} className="plan-card">
+              <span className="luminous-rule" aria-hidden="true" />
               <div>
                 <div className="plan-card-top">
                   <h3 className="plan-name">{plan.name}</h3>

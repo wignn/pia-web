@@ -357,3 +357,58 @@ export const PLATFORM_CAPABILITIES = [
     body: "Restrict every key to explicit customer scopes, configure per-key WebSocket caps, and inspect live daily usage alongside RFC rate-limit headers.",
   },
 ];
+
+export const PIA_STATS = [
+  {
+    label: "verified",
+    value: "77",
+    suffix: "",
+    description: "REST endpoints documented in OpenAPI 3.1",
+  },
+  {
+    label: "organized into",
+    value: "11",
+    suffix: "",
+    description: "market, macro, news, and streaming domains",
+  },
+  {
+    label: "ticket lifetime",
+    value: "30",
+    suffix: "s",
+    description: "single-use WebSocket upgrade window",
+  },
+  {
+    label: "official",
+    value: "3",
+    suffix: "",
+    description: "SDK runtimes: TypeScript, Python, and Rust",
+  },
+];
+
+export const PIA_FAQS = [
+  {
+    question: "Why do WebSocket streams use single-use tickets instead of API keys?",
+    answer:
+      "Passing a long-lived API key in a WebSocket URL risks leaking it into browser history, proxy logs, and monitoring traces. PIA mints an opaque ticket over an authenticated POST request to /api/v1/ws/ticket that expires in 30 seconds and can be redeemed once.",
+  },
+  {
+    question: "How many API keys can I create, and which scopes are available?",
+    answer:
+      "Each workspace can hold up to 10 active personal API keys. Keys accept five explicit customer scopes: market:read, realtime:ws, news:read, macro:read, and social:read. Each key can also override its concurrent WebSocket cap between 1 and 1,000 connections.",
+  },
+  {
+    question: "How do plan upgrades work after requesting Starter or Pro?",
+    answer:
+      "Submitting a plan change in the Developer Console creates a pending request inside the PIA control plane. No automated card charge occurs inside the Console; an Orpia Labs administrator reviews and activates the new quota limits.",
+  },
+  {
+    question: "How does authentication work when pia.orpia.my.id is hosted separately from pia-engine?",
+    answer:
+      "Browser calls stay same-origin at /api/v1/*. The standalone Next.js runtime proxy forwards requests to CONTROL_PLANE_URL, strips upstream cookie Domain attributes, and keeps the wi_jwt session cookie strictly first-party.",
+  },
+  {
+    question: "Which client SDKs and resources are published for developers?",
+    answer:
+      "Official libraries cover TypeScript (@piaa/sdk), Python (piaa-sdk), and Rust (pia-sdk). Complete endpoint schemas, WebSocket message formats, and guides are published at docs.orpia.my.id and /openapi.json.",
+  },
+];
