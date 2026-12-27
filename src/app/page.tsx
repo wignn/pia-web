@@ -7,6 +7,7 @@ import {
 } from "@/components/art/PiaFeaturePlates";
 import { PiaRuntimeMarks } from "@/components/art/PiaRuntimeMarks";
 import { FaqSection } from "@/components/FaqSection";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { HeroStudioStage } from "@/components/HeroStudioStage";
 import { PricingSection } from "@/components/PricingSection";
 import { SdkQuickstart } from "@/components/SdkQuickstart";
@@ -27,6 +28,7 @@ export default function HomePage() {
       <LayoutLines />
 
       <section className="hero-band">
+        <HeroBackdrop />
         <div className="container">
           <div className="hero-centered">
             <h1 className="hero-title">
