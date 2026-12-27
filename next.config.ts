@@ -1,9 +1,5 @@
 import type { NextConfig } from "next";
 
-const controlPlaneTarget = (
-  process.env.CONTROL_PLANE_INTERNAL_URL || "http://localhost:8081"
-).replace(/\/+$/, "");
-
 const docsUrl = (
   process.env.NEXT_PUBLIC_DOCS_URL || "https://docs.orpia.my.id"
 ).replace(/\/+$/, "");
@@ -39,14 +35,6 @@ const nextConfig: NextConfig = {
             value: "max-age=63072000; includeSubDomains; preload",
           },
         ],
-      },
-    ];
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${controlPlaneTarget}/api/v1/:path*`,
       },
     ];
   },

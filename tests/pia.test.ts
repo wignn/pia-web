@@ -12,6 +12,12 @@ import {
   validatePasswordChange,
   validateWsOverride,
 } from "../src/lib/controlPlane";
+import {
+  DEFAULT_CONTROL_PLANE_URL,
+  buildUpstreamUrl,
+  resolveControlPlaneUpstream,
+  rewriteSetCookieForProxy,
+} from "../src/lib/proxy";
 
 const ROOT = resolve(import.meta.dir, "..");
 
@@ -119,6 +125,69 @@ describe("controlPlane contract", () => {
     expect(validatePasswordChange("12345", "12345")).not.toBeNull();
     expect(validatePasswordChange("abcdef", "abcdeg")).not.toBeNull();
     expect(validatePasswordChange("abcdef", "abcdef")).toBeNull();
+  });
+});
+
+describe("runtime control-plane proxy", () => {
+  test("resolves upstream origin with live default and alias fallback", () => {
+    expect(resolveControlPlaneUpstream({})).toBe(DEFAULT_CONTROL_PLANE_URL);
+    expect(
+      resolveControlPlaneUpstream({
+        CONTROL_PLANE_URL: "https://auth.orpia.my.id///",
+        CONTROL_PLANE_INTERNAL_URL: "https://legacy.example.com",
+      }),
+    ).toBe("https://auth.orpia.my.id");
+    expect(
+      resolveControlPlaneUpstream({
+        CONTROL_PLANE_INTERNAL_URL: "http://127.0.0.1:8081/",
+      }),
+    ).toBe("http://127.0.0.1:8081");
+    expect(
+      resolveControlPlaneUpstream({
+        CONTROL_PLANE_URL: "ftp://invalid.example.com",
+      }),
+    ).toBe(DEFAULT_CONTROL_PLANE_URL);
+  });
+
+  test("builds safe upstream URLs and rejects traversal segments", () => {
+    const url = buildUpstreamUrl(
+      "https://contorl.wign.dev",
+      ["usage", "history"],
+      "?days=30",
+    );
+    expect(url.toString()).toBe("https://contorl.wign.dev/api/v1/usage/history?days=30");
+
+    expect(() => buildUpstreamUrl("https://contorl.wign.dev", [], "")).toThrow();
+    expect(() =>
+      buildUpstreamUrl("https://contorl.wign.dev", ["..", "secret"], ""),
+    ).toThrow();
+    expect(() =>
+      buildUpstreamUrl("https://contorl.wign.dev", ["a/b"], ""),
+    ).toThrow();
+    expect(() =>
+      buildUpstreamUrl("https://contorl.wign.dev", ["a\\b"], ""),
+    ).toThrow();
+  });
+
+  test("rewrites Set-Cookie for first-party standalone proxy sessions", () => {
+    const httpsCookie = rewriteSetCookieForProxy(
+      "wi_jwt=abc123; Domain=contorl.wign.dev; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800",
+      true,
+    );
+    expect(httpsCookie).toContain("wi_jwt=abc123");
+    expect(httpsCookie).not.toContain("Domain=");
+    expect(httpsCookie).toContain("HttpOnly");
+    expect(httpsCookie).toContain("SameSite=Lax");
+    expect(httpsCookie).toContain("Path=/");
+    expect(httpsCookie).toContain("Secure");
+
+    const httpCookie = rewriteSetCookieForProxy(
+      "wi_jwt=abc123; Domain=contorl.wign.dev; Secure; HttpOnly; SameSite=Lax; Path=/",
+      false,
+    );
+    expect(httpCookie).not.toContain("Domain=");
+    expect(httpCookie).not.toContain("Secure");
+    expect(httpCookie).toContain("HttpOnly");
   });
 });
 

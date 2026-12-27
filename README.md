@@ -1,6 +1,6 @@
 # PIA Web (pia.orpia.my.id)
 
-Standalone SaaS landing page and Developer Console for the Orpia Labs PIA Engine market-data platform.
+Standalone SaaS landing page and Developer Console for the Orpia Labs PIA Engine market-data platform. Hosted independently from `pia-engine` (`https://github.com/wignn/pia-web`).
 
 ## Ecosystem
 
@@ -18,15 +18,24 @@ cp .env.example .env.local
 bun run dev
 ```
 
-Open `http://localhost:3000`. By default, `next.config.ts` rewrites `/api/v1/:path*` to `CONTROL_PLANE_INTERNAL_URL` (`http://localhost:8081`), avoiding cross-origin cookie issues during development and same-origin deployments.
+Open `http://localhost:3000`. All browser requests stay same-origin at `/api/v1/*` and are forwarded at runtime by `src/app/api/v1/[...path]/route.ts` to `CONTROL_PLANE_URL` (defaults to `https://contorl.wign.dev`).
+
+## Standalone Runtime Proxy
+
+Because `pia-web` is deployed separately from the `pia-engine` VPS, `src/app/api/v1/[...path]/route.ts` replaces build-time `next.config.ts` rewrites:
+
+- Reads `CONTROL_PLANE_URL` (or `CONTROL_PLANE_INTERNAL_URL` as an alias) at request time, so switching upstream endpoints requires no rebuild.
+- Defaults to `https://contorl.wign.dev` out of the box. Switch to `https://auth.orpia.my.id` once DNS for `auth.orpia.my.id` is active.
+- Strips any upstream `Domain=` attribute on `Set-Cookie` and enforces `Secure` on HTTPS so `wi_jwt` remains a first-party session cookie on `pia.orpia.my.id` or `*.vercel.app`.
+- Rejects invalid or traversal path segments before contacting upstream and times out cleanly with HTTP `502` JSON if upstream is unreachable.
 
 ## Environment Variables
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_SITE_URL` | `https://pia.orpia.my.id` | Canonical URL for metadata, robots, and sitemap |
-| `NEXT_PUBLIC_CONTROL_PLANE_URL` | *(empty)* | Optional public control-plane base URL; leave empty to use `/api/v1/:path*` rewrite |
-| `CONTROL_PLANE_INTERNAL_URL` | `http://localhost:8081` | Server-side rewrite target for `/api/v1/:path*` |
+| `NEXT_PUBLIC_CONTROL_PLANE_URL` | *(empty)* | Keep empty to route browser calls through the same-origin `/api/v1/*` proxy |
+| `CONTROL_PLANE_URL` | `https://contorl.wign.dev` | Runtime upstream control-plane origin (`CONTROL_PLANE_INTERNAL_URL` also accepted) |
 | `NEXT_PUBLIC_API_BASE_URL` | `https://api.orpia.my.id` | REST gateway displayed in landing page and SDK examples |
 | `NEXT_PUBLIC_WS_BASE_URL` | `wss://ws.orpia.my.id` | WebSocket gateway displayed in landing page |
 | `NEXT_PUBLIC_DOCS_URL` | `https://docs.orpia.my.id` | Documentation portal URL and `/portal/docs` redirect target |
@@ -48,13 +57,13 @@ node node_modules/typescript/bin/tsc --noEmit
 node node_modules/next/dist/bin/next build
 ```
 
-## Vercel Deployment
+## Vercel Deployment (Standalone)
 
-1. Import `orpia-labs/pia-web` into Vercel with Next.js preset (`bun run build` or `npm run build`).
-2. Attach custom domain `pia.orpia.my.id`.
-3. Configure DNS record in your DNS provider pointing `pia.orpia.my.id` to Vercel.
-4. Set `CONTROL_PLANE_INTERNAL_URL` (for example `https://auth.orpia.my.id`, or `https://contorl.wign.dev` during migration) and verify `CORS` allows `https://pia.orpia.my.id` on the Rust `control-plane` service.
-5. Configure OAuth redirect URIs for Google and GitHub to return to `https://pia.orpia.my.id/auth/callback/google` and `https://pia.orpia.my.id/auth/callback/github`.
+1. Import `https://github.com/wignn/pia-web` into Vercel with the Next.js preset.
+2. Attach custom domain `pia.orpia.my.id` (works immediately on `*.vercel.app` as well).
+3. Configure DNS pointing `pia.orpia.my.id` to Vercel.
+4. Optional: set `CONTROL_PLANE_URL=https://auth.orpia.my.id` once DNS is active (defaults to `https://contorl.wign.dev` with no extra setup).
+5. Ensure Google and GitHub OAuth redirect URIs include `https://pia.orpia.my.id/auth/callback/google` and `https://pia.orpia.my.id/auth/callback/github`.
 
 ## Compatibility Redirects
 
