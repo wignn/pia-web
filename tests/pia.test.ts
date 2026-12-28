@@ -13,6 +13,13 @@ import {
   validateWsOverride,
 } from "../src/lib/controlPlane";
 import {
+  computeTelemetryTotals,
+  getFeedStatusMeta,
+  validateProviderSymbol,
+  validatePublicSymbol,
+  validateSubscriptionCsvClient,
+} from "../src/lib/adminIngestion";
+import {
   DEFAULT_CONTROL_PLANE_URL,
   buildUpstreamUrl,
   resolveControlPlaneUpstream,
@@ -260,5 +267,93 @@ describe("design system and copy quality", () => {
       }
     }
     expect(offending).toEqual([]);
+  });
+});
+
+describe("adminIngestion helpers", () => {
+  test("validates public and provider symbols matching backend rules", () => {
+    expect(validatePublicSymbol("bbca")).toBe("BBCA");
+    expect(validatePublicSymbol("IDX_L2")).toBe("IDX_L2");
+    expect(validatePublicSymbol("DX-Y.NYB")).toBeNull();
+    expect(validatePublicSymbol("")).toBeNull();
+
+    expect(validateProviderSymbol("dx-y.nyb")).toBe("DX-Y.NYB");
+    expect(validateProviderSymbol("^GSPC")).toBe("^GSPC");
+    expect(validateProviderSymbol("EURUSD=X")).toBe("EURUSD=X");
+    expect(validateProviderSymbol("../etc")).toBeNull();
+  });
+
+  test("validates subscription CSV byte payloads cleanly", () => {
+    expect(validateSubscriptionCsvClient("10, 7, 255, 0").ok).toBe(true);
+    expect(validateSubscriptionCsvClient("10, 7, 255, 0").decodedBytes).toBe(4);
+    expect(validateSubscriptionCsvClient("").ok).toBe(false);
+    expect(validateSubscriptionCsvClient("10,256,7").ok).toBe(false);
+    expect(validateSubscriptionCsvClient("10,abc").ok).toBe(false);
+  });
+
+  test("computes telemetry totals and feed status metadata", () => {
+    const feeds = [
+      {
+        feed_id: "crypto_feed",
+        display_name: "Crypto",
+        enabled: true,
+        respect_market_hours: false,
+        version: 1,
+        route_count: 8,
+        updated_at: "2026-12-28T05:00:00Z",
+        live: {
+          enabled: true,
+          connected: true,
+          received: 100,
+          published: 95,
+          dropped: 2,
+          reconnects: 0,
+          queue_depth: 5,
+          last_disconnect_reason: null,
+        },
+      },
+      {
+        feed_id: "idx_realtime",
+        display_name: "IDX Realtime",
+        enabled: true,
+        respect_market_hours: true,
+        version: 2,
+        route_count: 26,
+        updated_at: "2026-12-28T05:00:00Z",
+        live: {
+          enabled: true,
+          connected: false,
+          received: 0,
+          published: 0,
+          dropped: 0,
+          reconnects: 0,
+          queue_depth: 0,
+          last_disconnect_reason: "market_closed",
+        },
+      },
+      {
+        feed_id: "global_quotes",
+        display_name: "Global Quotes",
+        enabled: false,
+        respect_market_hours: true,
+        version: 1,
+        route_count: 50,
+        updated_at: "2026-12-28T05:00:00Z",
+        live: null,
+      },
+    ];
+
+    expect(computeTelemetryTotals(feeds)).toEqual({
+      totalFeeds: 3,
+      enabledFeeds: 2,
+      liveFeeds: 1,
+      totalReceived: 100,
+      totalPublished: 95,
+      totalDropped: 2,
+      totalQueueDepth: 5,
+    });
+    expect(getFeedStatusMeta(feeds[0]).label).toBe("Live");
+    expect(getFeedStatusMeta(feeds[1]).label).toBe("Market Closed");
+    expect(getFeedStatusMeta(feeds[2]).label).toBe("Disabled");
   });
 });

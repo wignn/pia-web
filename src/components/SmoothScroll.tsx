@@ -1,10 +1,15 @@
 "use client";
 
 import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
+
   useEffect(() => {
+    if (isAdmin) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) return;
 
@@ -107,7 +112,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       mq.removeEventListener("change", onReducedMotionChange);
       cleanup();
     };
-  }, []);
+  }, [isAdmin]);
 
   return <>{children}</>;
 }
