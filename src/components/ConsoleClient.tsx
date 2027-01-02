@@ -28,6 +28,7 @@ import {
   listPlans,
   logout,
   requestPlanChange,
+  resendVerification,
   revokeKey,
   updateKey,
   updateProfile,
@@ -125,6 +126,17 @@ export function ConsoleClient() {
     kind: "ok" | "err";
     text: string;
   } | null>(null);
+
+  const [resendSending, setResendSending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     setTab(parseTab(searchParams.get("tab")));
@@ -375,6 +387,34 @@ export function ConsoleClient() {
     }
   }
 
+  async function handleResendVerification() {
+    setResendSending(true);
+    try {
+      const res = await resendVerification();
+      setFeedback({
+        kind: "ok",
+        text:
+          res.message ||
+          "Verification email sent. Please check your inbox.",
+      });
+      if (res.status === "sent") {
+        setResendCooldown(60);
+      } else if (res.status === "already_verified") {
+        await loadSession();
+      }
+    } catch (err) {
+      setFeedback({
+        kind: "err",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Could not resend verification email right now.",
+      });
+    } finally {
+      setResendSending(false);
+    }
+  }
+
   async function handleSignOut() {
     try {
       await logout();
@@ -488,6 +528,31 @@ export function ConsoleClient() {
             onClick={() => setFeedback(null)}
           >
             Dismiss
+          </button>
+        </div>
+      )}
+
+      {me.user.email_verified === false && (
+        <div
+          className="banner banner-warn"
+          role="status"
+          style={{ marginBottom: 20 }}
+        >
+          <span>
+            Your email address is not verified yet. Check your inbox for the
+            verification link.
+          </span>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            disabled={resendSending || resendCooldown > 0}
+            onClick={() => void handleResendVerification()}
+          >
+            {resendSending
+              ? "Sending..."
+              : resendCooldown > 0
+                ? `Resend (${resendCooldown}s)`
+                : "Resend email"}
           </button>
         </div>
       )}

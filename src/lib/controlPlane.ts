@@ -45,6 +45,7 @@ export interface UserProfile {
   email: string;
   name: string;
   plan: string;
+  email_verified?: boolean;
   avatar_url?: string | null;
 }
 
@@ -322,6 +323,45 @@ export async function register(
 export async function logout(): Promise<{ message?: string }> {
   return cpFetch<{ message?: string }>("/api/v1/auth/logout", {
     method: "POST",
+  });
+}
+
+export async function verifyEmail(token: string): Promise<{
+  message: string;
+  user: { id: string; email: string; email_verified: boolean };
+}> {
+  return cpFetch("/api/v1/auth/verify", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification(): Promise<{
+  status: string;
+  message: string;
+}> {
+  return cpFetch("/api/v1/auth/resend-verification", {
+    method: "POST",
+  });
+}
+
+export async function forgotPassword(email: string): Promise<{
+  status: string;
+  message: string;
+}> {
+  return cpFetch("/api/v1/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<{ status: string; message: string }> {
+  return cpFetch("/api/v1/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, new_password: newPassword }),
   });
 }
 

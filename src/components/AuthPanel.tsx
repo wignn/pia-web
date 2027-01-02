@@ -4,11 +4,14 @@ import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { type FormEvent, useState } from "react";
 import {
   MIN_PASSWORD_LENGTH,
+  forgotPassword,
   getOAuthUrl,
   login,
   register,
 } from "@/lib/controlPlane";
 import { DOCS_URL } from "@/lib/site";
+
+type AuthMode = "login" | "register" | "forgot";
 
 interface AuthPanelProps {
   initialMode?: "login" | "register";
@@ -23,15 +26,22 @@ export function AuthPanel({
   onRetryConnection,
   onAuthenticated,
 }: AuthPanelProps) {
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<"google" | "github" | null>(
     null,
   );
+
+  function switchMode(next: AuthMode) {
+    setMode(next);
+    setError(null);
+    setNotice(null);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,6 +50,29 @@ export function AuthPanel({
       setError("Enter a valid email address.");
       return;
     }
+
+    if (mode === "forgot") {
+      setError(null);
+      setNotice(null);
+      setSubmitting(true);
+      try {
+        const res = await forgotPassword(trimmedEmail);
+        setNotice(
+          res.message ||
+            "If an account exists for that email, we have sent password reset instructions.",
+        );
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not send password reset email right now.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (mode === "register" && !name.trim()) {
       setError("Enter your full name or workspace owner name.");
       return;
@@ -52,6 +85,7 @@ export function AuthPanel({
     }
 
     setError(null);
+    setNotice(null);
     setSubmitting(true);
     try {
       if (mode === "login") {
@@ -71,6 +105,7 @@ export function AuthPanel({
 
   async function handleOAuth(provider: "google" | "github") {
     setError(null);
+    setNotice(null);
     setOauthLoading(provider);
     try {
       const res = await getOAuthUrl(provider);
@@ -154,34 +189,42 @@ export function AuthPanel({
 
         <div className="glass-card auth-card">
           <span className="luminous-rule" aria-hidden="true" />
-          <div
-            className="mode-switch"
-            role="group"
-            aria-label="Authentication mode"
-          >
-            <button
-              type="button"
-              className="mode-btn"
-              aria-pressed={mode === "login"}
-              onClick={() => {
-                setMode("login");
-                setError(null);
-              }}
+          {mode !== "forgot" && (
+            <div
+              className="mode-switch"
+              role="group"
+              aria-label="Authentication mode"
             >
-              Sign in
-            </button>
-            <button
-              type="button"
-              className="mode-btn"
-              aria-pressed={mode === "register"}
-              onClick={() => {
-                setMode("register");
-                setError(null);
-              }}
-            >
-              Create account
-            </button>
-          </div>
+              <button
+                type="button"
+                className="mode-btn"
+                aria-pressed={mode === "login"}
+                onClick={() => switchMode("login")}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                className="mode-btn"
+                aria-pressed={mode === "register"}
+                onClick={() => switchMode("register")}
+              >
+                Create account
+              </button>
+            </div>
+          )}
+
+          {mode === "forgot" && (
+            <div className="stack-sm" style={{ marginBottom: 4 }}>
+              <h2 className="panel-title" style={{ fontSize: 22 }}>
+                Reset your password
+              </h2>
+              <p className="panel-desc" style={{ fontSize: 14 }}>
+                Enter the email address linked to your account. We will send a
+                single-use reset link valid for 60 minutes.
+              </p>
+            </div>
+          )}
 
           {error && (
             <div className="banner banner-err" role="alert">
@@ -189,32 +232,42 @@ export function AuthPanel({
             </div>
           )}
 
-          <div className="oauth-grid">
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={oauthLoading !== null || submitting}
-              onClick={() => handleOAuth("google")}
-            >
-              <IconBrandGoogle size={17} stroke={1.7} aria-hidden="true" />
-              <span>
-                {oauthLoading === "google" ? "Connecting..." : "Google"}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={oauthLoading !== null || submitting}
-              onClick={() => handleOAuth("github")}
-            >
-              <IconBrandGithub size={17} stroke={1.7} aria-hidden="true" />
-              <span>
-                {oauthLoading === "github" ? "Connecting..." : "GitHub"}
-              </span>
-            </button>
-          </div>
+          {notice && (
+            <div className="banner banner-ok" role="status">
+              <span>{notice}</span>
+            </div>
+          )}
 
-          <div className="divider-label">or continue with email</div>
+          {mode !== "forgot" && (
+            <>
+              <div className="oauth-grid">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={oauthLoading !== null || submitting}
+                  onClick={() => handleOAuth("google")}
+                >
+                  <IconBrandGoogle size={17} stroke={1.7} aria-hidden="true" />
+                  <span>
+                    {oauthLoading === "google" ? "Connecting..." : "Google"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={oauthLoading !== null || submitting}
+                  onClick={() => handleOAuth("github")}
+                >
+                  <IconBrandGithub size={17} stroke={1.7} aria-hidden="true" />
+                  <span>
+                    {oauthLoading === "github" ? "Connecting..." : "GitHub"}
+                  </span>
+                </button>
+              </div>
+
+              <div className="divider-label">or continue with email</div>
+            </>
+          )}
 
           <form onSubmit={handleSubmit} className="stack-sm" noValidate>
             {mode === "register" && (
@@ -251,23 +304,50 @@ export function AuthPanel({
               />
             </div>
 
-            <div className="field">
-              <label htmlFor="auth-password" className="field-label">
-                Password
-              </label>
-              <input
-                id="auth-password"
-                className="input"
-                type="password"
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+            {mode !== "forgot" && (
+              <div className="field">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <label htmlFor="auth-password" className="field-label">
+                    Password
+                  </label>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      className="inline-link"
+                      style={{
+                        fontSize: 13,
+                        background: "none",
+                        border: "none",
+                        padding: 0,
+                        cursor: "pointer",
+                      }}
+                      onClick={() => switchMode("forgot")}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="auth-password"
+                  className="input"
+                  type="password"
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
+                  placeholder={`Minimum ${MIN_PASSWORD_LENGTH} characters`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
 
             <button
               type="submit"
@@ -275,14 +355,30 @@ export function AuthPanel({
               style={{ marginTop: 6, width: "100%" }}
               disabled={submitting || oauthLoading !== null}
             >
-              {submitting
-                ? mode === "login"
-                  ? "Signing in..."
-                  : "Creating account..."
-                : mode === "login"
-                  ? "Sign in"
-                  : "Create account"}
+              {mode === "forgot"
+                ? submitting
+                  ? "Sending reset link..."
+                  : "Send reset link"
+                : submitting
+                  ? mode === "login"
+                    ? "Signing in..."
+                    : "Creating account..."
+                  : mode === "login"
+                    ? "Sign in"
+                    : "Create account"}
             </button>
+
+            {mode === "forgot" && (
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ width: "100%" }}
+                disabled={submitting}
+                onClick={() => switchMode("login")}
+              >
+                Back to sign in
+              </button>
+            )}
           </form>
         </div>
       </div>
